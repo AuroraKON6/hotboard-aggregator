@@ -1,0 +1,62 @@
+{
+  "timeline": {
+    "query": "某研究所预警信息争议",
+    "title": "某研究所预警信息争议：事件脉络",
+    "brief": "从最早公开报道开始，按时间梳理事件发展、官方回应与后续处理。",
+    "status_message": "已找到 4 条可核验来源",
+    "source_count": 4,
+    "date_range": "2026-08-24",
+    "context_status": "ok",
+    "context_note": "已找到公开背景来源；因果关系仍以原报道表述为准。",
+    "nodes": [
+      {
+        "date_label": "今天 08:35",
+        "title": "当地发生地震，相关部门发布初步信息",
+        "summary": "首条公开报道，记录事件发生地点与初步情况。",
+        "phase": "background",
+        "phase_label": "背景",
+        "phase_color": "secondary",
+        "url": "https://example.com/reports/1",
+        "snapshot_url": null,
+        "source_count": 1,
+        "rationale": "来源直接记录事件发生时间。"
+      },
+      {
+        "date_label": "今天 09:25",
+        "title": "网传预警信息引发关注，机构发布说明",
+        "summary": "争议焦点从事件本身转向预警信息的署名与发布过程。",
+        "phase": "development",
+        "phase_label": "发展",
+        "phase_color": "primary",
+        "url": "https://example.com/reports/2",
+        "snapshot_url": "https://picsum.photos/seed/event-timeline/720/360",
+        "source_count": 2,
+        "rationale": "两条不同来源报道同一争议进展。"
+      },
+      {
+        "date_label": "今天 12:07",
+        "title": "主管部门通报预警信息发布情况",
+        "summary": "官方通报补充了事件处理与责任核实进展。",
+        "phase": "response",
+        "phase_label": "回应",
+        "phase_color": "info",
+        "url": "https://example.com/reports/3",
+        "snapshot_url": null,
+        "source_count": 1,
+        "rationale": "官方来源直接回应争议。"
+      },
+      {
+        "date_label": "2 小时前",
+        "title": "涉事机构公布整改与后续安排",
+        "summary": "事件进入后续处理阶段。",
+        "phase": "impact",
+        "phase_label": "后续",
+        "phase_color": "success",
+        "url": "https://example.com/reports/4",
+        "snapshot_url": null,
+        "source_count": 1,
+        "rationale": "来源明确描述后续整改安排。"
+      }
+    ]
+  }
+}

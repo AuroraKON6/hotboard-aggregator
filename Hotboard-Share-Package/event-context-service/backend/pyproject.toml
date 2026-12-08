@@ -1,0 +1,37 @@
+[project]
+name = "event-context-timeline-backend"
+version = "0.1.0"
+description = "事件脉络 - 热点与历史事件检索、时间线及腾讯 ADP 工具服务"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.111",
+    "uvicorn[standard]>=0.30",
+    "sqlalchemy>=2.0.30",
+    "alembic>=1.13",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.2",
+    "httpx>=0.27",
+    "python-dotenv>=1.0",
+    "openai>=1.40",
+    "jsonschema>=4.22",
+]
+
+[project.optional-dependencies]
+test = [
+    "pytest>=8.0",
+    "respx>=0.21",
+]
+deploy = [
+    "psycopg[binary]>=3.1",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]

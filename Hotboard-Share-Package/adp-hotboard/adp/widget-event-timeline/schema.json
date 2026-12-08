@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "timeline": {
+      "type": "object",
+      "properties": {
+        "query": { "type": "string" },
+        "title": { "type": "string" },
+        "brief": { "type": "string" },
+        "status_message": { "type": "string" },
+        "source_count": { "type": "integer", "minimum": 0 },
+        "date_range": { "type": ["string", "null"] },
+        "context_status": { "type": "string", "enum": ["ok", "insufficient"] },
+        "context_note": { "type": "string" },
+        "nodes": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "properties": {
+              "date_label": { "type": "string" },
+              "title": { "type": "string" },
+              "summary": { "type": "string" },
+              "phase": {
+                "type": "string",
+                "enum": ["background", "trigger", "development", "response", "outcome", "impact", "related"]
+              },
+              "phase_label": { "type": "string" },
+              "phase_color": {
+                "type": "string",
+                "enum": ["primary", "success", "warning", "danger", "secondary", "info"]
+              },
+              "url": { "type": "string", "format": "uri" },
+              "snapshot_url": { "type": ["string", "null"] },
+              "source_count": { "type": "integer", "minimum": 1 },
+              "rationale": { "type": "string" }
+            },
+            "required": [
+              "date_label", "title", "summary", "phase", "phase_label", "phase_color",
+              "url", "snapshot_url", "source_count", "rationale"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "query", "title", "brief", "status_message", "source_count", "date_range",
+        "context_status", "context_note", "nodes"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": ["timeline"],
+  "additionalProperties": false
+}

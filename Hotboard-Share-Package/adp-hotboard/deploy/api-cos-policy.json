@@ -1,0 +1,15 @@
+{
+  "version": "2.0",
+  "statement": [
+    {
+      "effect": "allow",
+      "action": [
+        "name/cos:GetObject"
+      ],
+      "resource": [
+        "qcs::cos:REPLACE_REGION:uid/REPLACE_APPID:REPLACE_BUCKET/hotboard/latest/*"
+      ]
+    }
+  ]
+}
+

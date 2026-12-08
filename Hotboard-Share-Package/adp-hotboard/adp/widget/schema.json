@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "board": {
+      "type": "object",
+      "properties": {
+        "generated_at": { "type": ["string", "null"] },
+        "status_message": { "type": "string" },
+        "stale": { "type": "boolean" },
+        "widget_status": {
+          "type": "object",
+          "properties": {
+            "weibo": { "$ref": "#/$defs/sourceStatus" },
+            "baidu": { "$ref": "#/$defs/sourceStatus" },
+            "toutiao": { "$ref": "#/$defs/sourceStatus" },
+            "douyin": { "$ref": "#/$defs/sourceStatus" },
+            "bilibili": { "$ref": "#/$defs/sourceStatus" },
+            "thepaper": { "$ref": "#/$defs/sourceStatus" },
+            "netease": { "$ref": "#/$defs/sourceStatus" },
+            "tencent": { "$ref": "#/$defs/sourceStatus" }
+          },
+          "required": [
+            "weibo",
+            "baidu",
+            "toutiao",
+            "douyin",
+            "bilibili",
+            "thepaper",
+            "netease",
+            "tencent"
+          ],
+          "additionalProperties": false
+        },
+        "view": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string",
+              "enum": [
+                "combined",
+                "weibo",
+                "baidu",
+                "toutiao",
+                "douyin",
+                "bilibili",
+                "thepaper",
+                "netease",
+                "tencent"
+              ]
+            },
+            "title": { "type": "string" },
+            "count": { "type": "integer", "minimum": 0, "maximum": 50 },
+            "items": {
+              "type": "array",
+              "maxItems": 50,
+              "items": { "$ref": "#/$defs/hotItem" }
+            }
+          },
+          "required": ["key", "title", "count", "items"],
+          "additionalProperties": true
+        }
+      },
+      "required": ["generated_at", "status_message", "stale", "widget_status", "view"],
+      "additionalProperties": true
+    }
+  },
+  "required": ["board"],
+  "additionalProperties": false,
+  "$defs": {
+    "sourceStatus": {
+      "type": "object",
+      "properties": {
+        "state": { "type": "string" },
+        "label": { "type": "string" },
+        "color": {
+          "type": "string",
+          "enum": ["success", "warning", "danger", "secondary"]
+        }
+      },
+      "required": ["state", "label", "color"],
+      "additionalProperties": false
+    },
+    "hotItem": {
+      "type": "object",
+      "properties": {
+        "rank": { "type": "integer", "minimum": 1 },
+        "title": { "type": "string" },
+        "url": { "type": "string", "format": "uri" },
+        "tag": { "type": "string" },
+        "tag_color": { "type": "string" },
+        "meta": { "type": "string" },
+        "heat_display": { "type": "string" },
+        "rank_change_display": { "type": "string" }
+      },
+      "required": [
+        "rank",
+        "title",
+        "url",
+        "tag",
+        "tag_color",
+        "meta",
+        "heat_display",
+        "rank_change_display"
+      ],
+      "additionalProperties": true
+    }
+  }
+}

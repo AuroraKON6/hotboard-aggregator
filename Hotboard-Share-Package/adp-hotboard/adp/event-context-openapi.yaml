@@ -1,0 +1,105 @@
+openapi: 3.0.3
+info:
+  title: 事件脉络来源检索 API
+  version: 1.0.0
+  description: >-
+    为腾讯 ADP 单工作流应用检索可核验的历史报道。只返回标题、日期、短摘要、
+    原网页 URL 与可选公开缩略图 URL，不返回新闻正文。
+servers:
+  - url: https://REPLACE_WITH_PUBLIC_HTTPS_API
+paths:
+  /api/adp/search:
+    get:
+      operationId: searchEventSources
+      summary: 检索事件历史来源
+      description: 支持任意事件关键词；查询中含四位年份时自动限定到该年。
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: query
+          in: query
+          required: true
+          description: 事件标题、关键词或带年份的历史事件，例如“2019 年某事件”。
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 500
+        - name: url
+          in: query
+          required: false
+          description: 当前热点原始网页，可由热榜入口传入。
+          schema:
+            type: string
+            format: uri
+            maxLength: 2048
+        - name: start_date
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+        - name: end_date
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 20
+            default: 12
+      responses:
+        "200":
+          description: 检索成功；无结果时 context.status 为 empty。
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SearchResponse"
+        "401":
+          description: Bearer Token 缺失或无效。
+        "422":
+          description: 查询参数无效。
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    SearchResponse:
+      type: object
+      required: [context]
+      properties:
+        context:
+          $ref: "#/components/schemas/SearchContext"
+    SearchContext:
+      type: object
+      required: [query, searched_at, count, status, status_message, providers, sources]
+      properties:
+        query: { type: string }
+        searched_at: { type: string, format: date-time }
+        count: { type: integer }
+        status: { type: string, enum: [ok, empty] }
+        status_message: { type: string }
+        date_range: { type: string, nullable: true }
+        providers: { type: object, additionalProperties: true }
+        sources:
+          type: array
+          maxItems: 20
+          items:
+            $ref: "#/components/schemas/SearchSource"
+    SearchSource:
+      type: object
+      required: [index, provider, title, url, date_label]
+      properties:
+        index: { type: integer }
+        provider: { type: string }
+        title: { type: string }
+        url: { type: string, format: uri }
+        published_at: { type: string, format: date-time, nullable: true }
+        date_label: { type: string }
+        summary: { type: string, nullable: true }
+        snapshot_url: { type: string, format: uri, nullable: true }

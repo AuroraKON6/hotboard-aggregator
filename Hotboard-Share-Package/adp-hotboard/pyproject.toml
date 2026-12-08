@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "adp-hotboard"
+version = "0.1.0"
+description = "Eight-source realtime hot-board backend for Tencent Cloud ADP"
+readme = "README.md"
+requires-python = ">=3.8"
+dependencies = [
+  "cos-python-sdk-v5==1.9.44",
+]
+
+[project.scripts]
+hotboard = "hotboard.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+hotboard = ["static/*.html"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+pythonpath = ["src"]
+testpaths = ["tests"]

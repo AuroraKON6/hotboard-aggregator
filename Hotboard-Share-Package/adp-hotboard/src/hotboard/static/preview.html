@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>全网实时热点榜 · 本地预览</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f2f5f9;
+      --card: #ffffff;
+      --text: #172033;
+      --muted: #687287;
+      --line: #e5eaf1;
+      --primary: #155eef;
+      --primary-soft: #eaf1ff;
+      --danger: #d92d20;
+      --danger-soft: #fff0ee;
+      --success: #067647;
+      --success-soft: #e9f8ef;
+      --warning: #b54708;
+      --warning-soft: #fff4e5;
+      --shadow: 0 18px 50px rgba(28, 44, 78, 0.09);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background:
+        radial-gradient(circle at top left, rgba(21, 94, 239, 0.10), transparent 34rem),
+        var(--page);
+      color: var(--text);
+      font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+
+    button, a { font: inherit; }
+
+    .shell {
+      width: min(980px, calc(100% - 32px));
+      margin: 36px auto 64px;
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .card {
+      overflow: hidden;
+      background: var(--card);
+      border: 1px solid rgba(215, 222, 233, .9);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 26px 28px 20px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(24px, 4vw, 34px);
+      line-height: 1.18;
+      letter-spacing: -.03em;
+    }
+
+    .updated {
+      margin: 9px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .refresh {
+      min-width: 94px;
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      cursor: pointer;
+      font-weight: 700;
+      box-shadow: 0 8px 18px rgba(21, 94, 239, .22);
+    }
+
+    .refresh:hover { background: #0d4ed8; }
+    .refresh:disabled { cursor: wait; opacity: .7; }
+
+    .event-search {
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      margin: 0 28px 20px;
+      padding: 16px;
+      border: 1px solid #dce6fb;
+      border-radius: 14px;
+      background: #f7faff;
+    }
+
+    .event-search-field { flex: 1; }
+    .event-search label {
+      display: block;
+      margin-bottom: 7px;
+      color: #344054;
+      font-size: 13px;
+      font-weight: 750;
+    }
+    .event-search input {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 13px;
+      border: 1px solid #bfd2ff;
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .event-search input:focus {
+      border-color: var(--primary);
+      outline: 3px solid rgba(21, 94, 239, .12);
+    }
+    .event-search button {
+      min-height: 42px;
+      padding: 9px 16px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      cursor: pointer;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      padding: 0 28px 20px;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #f5f7fa;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .status::before {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #98a2b3;
+      content: "";
+    }
+
+    .status.success { color: var(--success); background: var(--success-soft); }
+    .status.success::before { background: var(--success); }
+    .status.warning { color: var(--warning); background: var(--warning-soft); }
+    .status.warning::before { background: var(--warning); }
+    .status.danger { color: var(--danger); background: var(--danger-soft); }
+    .status.danger::before { background: var(--danger); }
+
+    .delay {
+      display: none;
+      margin: 0 28px 18px;
+      padding: 10px 13px;
+      border: 1px solid #fedf89;
+      border-radius: 10px;
+      background: var(--warning-soft);
+      color: var(--warning);
+      font-size: 14px;
+    }
+
+    .delay.visible { display: block; }
+
+    .source-picker {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 28px;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .source-picker label {
+      flex: 0 0 auto;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 750;
+    }
+
+    .platform-select {
+      width: min(320px, 100%);
+      min-height: 42px;
+      padding: 9px 38px 9px 13px;
+      border: 1px solid #bfd2ff;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .platform-select:focus { outline: 3px solid rgba(21, 94, 239, .16); }
+    .platform-select:disabled { cursor: wait; opacity: .72; }
+    .source-summary { margin-left: auto; color: var(--muted); font-size: 12px; }
+
+    .list-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 28px 12px;
+    }
+
+    .list-head h2 { margin: 0; font-size: 18px; }
+    .count { color: var(--muted); font-size: 13px; }
+
+    .list { min-height: 220px; padding: 0 14px 16px; }
+
+    .rank-row {
+      display: grid;
+      grid-template-columns: 46px minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      padding: 14px;
+      border-radius: 12px;
+      color: inherit;
+      text-decoration: none;
+      transition: background .15s ease, transform .15s ease;
+    }
+
+    .rank-row + .rank-row { border-top: 1px solid #f0f2f6; }
+    .rank-row:hover { background: #f7f9fc; transform: translateX(2px); }
+
+    .rank {
+      color: #7b8496;
+      font-size: 18px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .rank.top { color: var(--danger); }
+    .title-line { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+    .title { font-size: 15px; font-weight: 720; line-height: 1.45; }
+
+    .tag {
+      display: inline-flex;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .tag.hot { background: var(--danger-soft); color: var(--danger); }
+    .meta { margin-top: 5px; color: var(--muted); font-size: 12px; line-height: 1.4; }
+
+    .metrics {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+      min-width: 100px;
+      text-align: right;
+    }
+    .heat { color: #475467; font-size: 13px; font-weight: 650; }
+    .change { color: #7b8496; font-size: 12px; }
+    .change.up { color: var(--success); }
+    .row-actions { display: flex; gap: 7px; margin-top: 5px; }
+    .row-action {
+      padding: 6px 10px;
+      border: 1px solid #bfd2ff;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--primary);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 750;
+      text-decoration: none;
+    }
+    .row-action.primary { border-color: var(--primary); background: var(--primary); color: #fff; }
+    .row-action:hover { filter: brightness(.96); }
+
+    .message {
+      display: grid;
+      place-items: center;
+      min-height: 220px;
+      padding: 40px 20px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .message.error { color: var(--danger); }
+
+    .footnote {
+      margin: 14px 4px 0;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    @media (max-width: 640px) {
+      .shell { width: min(100% - 20px, 980px); margin-top: 14px; }
+      .card { border-radius: 15px; }
+      .header { padding: 20px 18px 16px; }
+      .event-search { align-items: stretch; flex-direction: column; margin: 0 18px 16px; }
+      .event-search button { width: 100%; }
+      .status-strip { padding: 0 18px 16px; }
+      .source-picker { align-items: stretch; flex-direction: column; padding: 12px 18px; }
+      .platform-select { width: 100%; }
+      .source-summary { margin-left: 0; }
+      .list-head { padding: 16px 18px 10px; }
+      .rank-row { grid-template-columns: 38px minmax(0, 1fr); padding: 13px 8px; }
+      .metrics {
+        grid-column: 2;
+        flex-direction: row;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <p class="eyebrow">Local ADP Widget Preview</p>
+    <section class="card" aria-labelledby="page-title">
+      <header class="header">
+        <div>
+          <h1 id="page-title">全网实时热点榜</h1>
+          <p class="updated" id="updated">正在读取最新榜单…</p>
+        </div>
+        <button class="refresh" id="refresh" type="button">刷新榜单</button>
+      </header>
+
+      <form class="event-search" id="event-search">
+        <div class="event-search-field">
+          <label for="event-query">搜索热榜之外的历史事件</label>
+          <input
+            id="event-query"
+            name="query"
+            placeholder="输入热点、人物、机构或年份，查看前因后果"
+            autocomplete="off"
+          >
+        </div>
+        <button type="submit">搜索事件脉络</button>
+      </form>
+
+      <div class="status-strip" aria-label="数据源状态">
+        <span class="status" id="status-weibo">微博 检查中</span>
+        <span class="status" id="status-baidu">百度 检查中</span>
+        <span class="status" id="status-toutiao">头条 检查中</span>
+        <span class="status" id="status-douyin">抖音 检查中</span>
+        <span class="status" id="status-bilibili">B站 检查中</span>
+        <span class="status" id="status-thepaper">澎湃 检查中</span>
+        <span class="status" id="status-netease">网易 检查中</span>
+        <span class="status" id="status-tencent">腾讯新闻 检查中</span>
+      </div>
+
+      <div class="delay" id="delay" role="status">数据更新延迟，请稍后刷新。</div>
+
+      <div class="source-picker" aria-label="榜单来源">
+        <label for="platform-select">选择平台</label>
+        <select class="platform-select" id="platform-select">
+          <option value="combined">综合榜（全部平台）</option>
+          <optgroup label="平台分榜">
+            <option value="weibo">微博热搜</option>
+            <option value="baidu">百度热搜</option>
+            <option value="toutiao">头条热榜</option>
+            <option value="douyin">抖音热榜</option>
+            <option value="bilibili">B站热门榜</option>
+            <option value="thepaper">澎湃热榜</option>
+            <option value="netease">网易热榜</option>
+            <option value="tencent">腾讯新闻热榜</option>
+          </optgroup>
+        </select>
+        <span class="source-summary">已接入 8 个平台</span>
+      </div>
+
+      <div class="list-head">
+        <h2 id="view-title">综合榜</h2>
+        <span class="count" id="count"></span>
+      </div>
+      <div class="list" id="list" role="region" aria-labelledby="view-title" aria-live="polite">
+        <div class="message">正在加载…</div>
+      </div>
+    </section>
+    <p class="footnote">本页仅用于本地验收；上线后由 ADP Widget 渲染相同结构化榜单。</p>
+  </main>
+
+  <script>
+    (() => {
+      const state = { platform: 'combined', loading: false };
+      const sources = [
+        'weibo', 'baidu', 'toutiao', 'douyin',
+        'bilibili', 'thepaper', 'netease', 'tencent'
+      ];
+      const labels = {
+        weibo: '微博', baidu: '百度', toutiao: '头条', douyin: '抖音',
+        bilibili: 'B站', thepaper: '澎湃', netease: '网易', tencent: '腾讯新闻'
+      };
+      const list = document.querySelector('#list');
+      const refreshButton = document.querySelector('#refresh');
+      const platformSelect = document.querySelector('#platform-select');
+      const delay = document.querySelector('#delay');
+      const eventSearch = document.querySelector('#event-search');
+      const eventQuery = document.querySelector('#event-query');
+
+      function formatTime(value) {
+        if (!value) return '尚未生成榜单';
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return value;
+        return new Intl.DateTimeFormat('zh-CN', {
+          month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
+          second: '2-digit', hour12: false
+        }).format(date);
+      }
+
+      function setStatus(source, status = {}) {
+        const node = document.querySelector(`#status-${source}`);
+        node.className = `status ${status.color || 'danger'}`;
+        node.textContent = `${labels[source]} ${status.label || '异常'}`;
+      }
+
+      function makeText(className, value) {
+        const node = document.createElement('span');
+        node.className = className;
+        node.textContent = value || '';
+        return node;
+      }
+
+      function renderItems(items) {
+        list.replaceChildren();
+        if (!items.length) {
+          const empty = document.createElement('div');
+          empty.className = 'message';
+          empty.textContent = '当前榜单暂无数据';
+          list.appendChild(empty);
+          return;
+        }
+
+        for (const item of items) {
+          const row = document.createElement('div');
+          row.className = 'rank-row';
+          row.setAttribute('aria-label', `第 ${item.rank} 名：${item.title}`);
+
+          const rank = makeText(`rank ${item.rank <= 3 ? 'top' : ''}`, String(item.rank));
+          const content = document.createElement('div');
+          const titleLine = document.createElement('div');
+          titleLine.className = 'title-line';
+          titleLine.appendChild(makeText('title', item.title));
+          if (item.tag) {
+            const tagClass = ['热', '沸', '爆'].includes(item.tag) ? 'tag hot' : 'tag';
+            titleLine.appendChild(makeText(tagClass, item.tag));
+          }
+          content.appendChild(titleLine);
+          content.appendChild(makeText('meta', item.meta));
+
+          const metrics = document.createElement('div');
+          metrics.className = 'metrics';
+          metrics.appendChild(makeText('heat', item.heat_display));
+          const change = makeText(
+            `change ${String(item.rank_change_display || '').startsWith('↑') ? 'up' : ''}`,
+            item.rank_change_display
+          );
+          metrics.appendChild(change);
+          const actions = document.createElement('div');
+          actions.className = 'row-actions';
+          const sourceLink = document.createElement('a');
+          sourceLink.className = 'row-action';
+          sourceLink.href = item.url;
+          sourceLink.target = '_blank';
+          sourceLink.rel = 'noopener noreferrer';
+          sourceLink.textContent = '原报道';
+          const timelineButton = document.createElement('button');
+          timelineButton.className = 'row-action primary';
+          timelineButton.type = 'button';
+          timelineButton.textContent = '事件脉络';
+          timelineButton.addEventListener('click', () => openTimeline(item.title, item.url));
+          actions.append(sourceLink, timelineButton);
+          metrics.appendChild(actions);
+
+          row.append(rank, content, metrics);
+          list.appendChild(row);
+        }
+      }
+
+      function openTimeline(title, sourceUrl = '') {
+        const target = new URL('http://127.0.0.1:5173/analyze');
+        target.searchParams.set('title', title);
+        if (sourceUrl) target.searchParams.set('url', sourceUrl);
+        window.open(target.toString(), '_blank', 'noopener,noreferrer');
+      }
+
+      function render(board) {
+        document.querySelector('#updated').textContent =
+          `最近更新：${formatTime(board.generated_at)} · ${board.status_message}`;
+        delay.classList.toggle('visible', Boolean(board.stale));
+        for (const source of sources) {
+          setStatus(source, board.widget_status[source]);
+        }
+        document.querySelector('#view-title').textContent = board.view.title;
+        document.querySelector('#count').textContent = `共 ${board.view.count} 条`;
+        renderItems(board.view.items || []);
+      }
+
+      async function load(platform) {
+        if (state.loading) return;
+        state.loading = true;
+        state.platform = platform;
+        platformSelect.value = platform;
+        platformSelect.disabled = true;
+        refreshButton.disabled = true;
+        refreshButton.textContent = '刷新中…';
+        try {
+          const response = await fetch(
+            `/preview/board/latest?platform=${encodeURIComponent(platform)}`,
+            { cache: 'no-store' }
+          );
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const payload = await response.json();
+          render(payload.board);
+        } catch (error) {
+          list.innerHTML = '';
+          const message = document.createElement('div');
+          message.className = 'message error';
+          message.textContent = `榜单暂时无法加载：${error.message}`;
+          list.appendChild(message);
+        } finally {
+          state.loading = false;
+          platformSelect.disabled = false;
+          refreshButton.disabled = false;
+          refreshButton.textContent = '刷新榜单';
+        }
+      }
+
+      platformSelect.addEventListener('change', () => load(platformSelect.value));
+      refreshButton.addEventListener('click', () => load(state.platform));
+      eventSearch.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const query = eventQuery.value.trim();
+        if (query) openTimeline(query);
+      });
+      load(state.platform);
+    })();
+  </script>
+</body>
+</html>

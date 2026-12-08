@@ -1,0 +1,31 @@
+{
+  "ok": 1,
+  "data": {
+    "realtime": [
+      {
+        "realpos": 1,
+        "word": "宇树发布超人机器人",
+        "word_scheme": "#宇树发布超人机器人#",
+        "note": "宇树发布超人机器人",
+        "num": 1160809,
+        "label_name": "热"
+      },
+      {
+        "realpos": 2,
+        "word": "A股市场今日上涨",
+        "word_scheme": "#A股市场今日上涨#",
+        "note": "A股市场今日上涨",
+        "num": 856367,
+        "label_name": "新"
+      },
+      {
+        "realpos": 3,
+        "word": "广告内容",
+        "note": "广告内容",
+        "num": 999999,
+        "is_ad": 1
+      }
+    ]
+  }
+}
+

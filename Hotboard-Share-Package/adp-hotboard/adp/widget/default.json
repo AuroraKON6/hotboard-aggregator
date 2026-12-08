@@ -1,0 +1,54 @@
+{
+  "board": {
+    "generated_at": "2026-08-17T17:00:00+08:00",
+    "status_message": "每 5 分钟更新",
+    "stale": false,
+    "widget_status": {
+      "weibo": { "state": "ok", "label": "正常", "color": "success" },
+      "baidu": { "state": "ok", "label": "正常", "color": "success" },
+      "toutiao": { "state": "ok", "label": "正常", "color": "success" },
+      "douyin": { "state": "ok", "label": "正常", "color": "success" },
+      "bilibili": { "state": "ok", "label": "正常", "color": "success" },
+      "thepaper": { "state": "ok", "label": "正常", "color": "success" },
+      "netease": { "state": "ok", "label": "正常", "color": "success" },
+      "tencent": { "state": "ok", "label": "正常", "color": "success" }
+    },
+    "view": {
+      "key": "combined",
+      "title": "综合榜",
+      "count": 3,
+      "items": [
+        {
+          "rank": 1,
+          "title": "宇树发布超人机器人",
+          "url": "https://s.weibo.com/",
+          "tag": "热",
+          "tag_color": "danger",
+          "meta": "微博 #1 · 头条 #1 · 百度 #10 · B站 #12",
+          "heat_display": "综合 100.0",
+          "rank_change_display": "↑2"
+        },
+        {
+          "rank": 2,
+          "title": "全球最大全电动飞机完成首飞",
+          "url": "https://top.baidu.com/",
+          "tag": "新",
+          "tag_color": "info",
+          "meta": "百度 #2 · 头条 #25",
+          "heat_display": "综合 82.5",
+          "rank_change_display": "新上榜"
+        },
+        {
+          "rank": 3,
+          "title": "中央巡查组曝光上海危货乱象",
+          "url": "https://www.toutiao.com/",
+          "tag": "",
+          "tag_color": "info",
+          "meta": "头条 #2",
+          "heat_display": "综合 68.2",
+          "rank_change_display": "持平"
+        }
+      ]
+    }
+  }
+}

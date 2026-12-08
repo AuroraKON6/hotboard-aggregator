@@ -1,0 +1,46 @@
+{
+  "board": {
+    "view": {
+      "platform": "combined",
+      "items": [
+        {
+          "source": "weibo",
+          "source_item_id": "wb-1001",
+          "rank": 1,
+          "title": "示例热点A：某市发布新政策",
+          "heat_value": "1200万",
+          "tag": "热",
+          "url": "https://s.weibo.com/weibo?q=example-a&utm_source=hotboard&spm=abc",
+          "collected_at": "2026-08-24T08:00:00Z",
+          "rank_change": "0",
+          "platform_ranks": {"weibo": 1, "zhihu": 3},
+          "composite_score": 95.5
+        },
+        {
+          "source": "zhihu",
+          "source_item_id": "zh-2002",
+          "rank": 2,
+          "title": "示例热点B：某公司回应争议",
+          "heat_value": "890万",
+          "tag": "新",
+          "url": "https://www.zhihu.com/question/123456?utm_medium=share",
+          "collected_at": "2026-08-24T08:00:00Z",
+          "rank_change": "+2",
+          "platform_ranks": {"zhihu": 1, "weibo": 5},
+          "composite_score": 88.0
+        },
+        {
+          "source": "baidu",
+          "source_item_id": "bd-3003",
+          "rank": 3,
+          "title": "示例热点C：无链接条目",
+          "heat_value": "500万",
+          "tag": "爆",
+          "url": "",
+          "collected_at": "2026-08-24T08:00:00Z",
+          "rank_change": "-1"
+        }
+      ]
+    }
+  }
+}

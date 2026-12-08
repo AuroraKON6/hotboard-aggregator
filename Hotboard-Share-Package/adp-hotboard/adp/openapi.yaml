@@ -1,0 +1,81 @@
+openapi: 3.0.3
+info:
+  title: ADP 实时热点榜单 API
+  version: 1.1.0
+  description: 只读返回综合榜和八个平台的实时热点榜单。
+servers:
+  - url: https://REPLACE_WITH_SCF_FUNCTION_URL
+paths:
+  /v1/board/latest:
+    get:
+      operationId: getLatestHotBoard
+      summary: 获取实时热点榜单
+      description: 根据固定查询指令选择综合榜或平台分榜，不调用大模型。
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: query
+          in: query
+          required: false
+          description: 当前用户输入。包含平台名称时返回对应分榜，其余返回综合榜。
+          schema:
+            type: string
+            default: 查看实时榜单
+        - name: platform
+          in: query
+          required: false
+          description: 调试用显式平台参数，优先于 query。
+          schema:
+            type: string
+            enum: [combined, weibo, baidu, toutiao, douyin, bilibili, thepaper, netease, tencent]
+      responses:
+        "200":
+          description: 榜单获取成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BoardResponse"
+        "401":
+          description: Bearer Token 无效
+        "503":
+          description: 榜单尚未生成或存储暂不可用
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    BoardResponse:
+      type: object
+      required: [board]
+      properties:
+        board:
+          type: object
+          required: [generated_at, stale, widget_status, view]
+          properties:
+            generated_at:
+              type: string
+              nullable: true
+            stale:
+              type: boolean
+            status_message:
+              type: string
+            widget_status:
+              type: object
+              additionalProperties: true
+            view:
+              type: object
+              required: [key, title, count, items]
+              properties:
+                key:
+                  type: string
+                title:
+                  type: string
+                count:
+                  type: integer
+                items:
+                  type: array
+                  items:
+                    type: object
+                    additionalProperties: true
+          additionalProperties: true
